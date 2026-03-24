@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#59C8B9" />
+  <meta name="description" content="Kantu - App de comunicación con pictogramas para niños con TEA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Kantu — Comunicación TEA</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ── SPLASH SCREEN ─────────────────────────────────── -->
+  <div id="screen-splash" class="screen active">
+    <div class="splash-container">
+      <div class="bubble" id="splash-bubble">
+        ¡Hola! Soy Kantu, tu guía dentro de la aplicación
+        <div class="bubble-tail"></div>
+      </div>
+      <img
+        src="https://www.figma.com/api/mcp/asset/be7bc8ee-ead9-4955-8be0-c918433a9878"
+        alt="Mascota Kantu"
+        class="kantu-img"
+        id="kantu-img"
+      />
+      <div class="app-name" id="splash-name">
+        <span class="app-title">KANTU</span>
+        <span class="app-subtitle">Comunicación con pictogramas</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── APP PRINCIPAL ─────────────────────────────────── -->
+  <div id="screen-app" class="screen">
+
+    <!-- Pantalla: Pictogramas -->
+    <div id="tab-pictogramas" class="tab-content active">
+      <div class="top-bar">
+        <div class="header">
+          <div class="avatar">🌿</div>
+          <div class="header-text">
+            <span class="header-title">¡Hola! Soy Kantu</span>
+            <span class="header-sub">Toca los pictogramas para hablar</span>
+          </div>
+          <button class="board-toggle-btn" id="board-toggle" onclick="App.toggleBoard()" aria-label="Mostrar pizarra">
+            💬
+            <span class="badge" id="board-badge" hidden>0</span>
+          </button>
+        </div>
+
+        <!-- Pizarra -->
+        <div id="board-wrap" class="board-wrap">
+          <div class="board" id="board">
+            <div class="board-empty" id="board-empty">
+              <span>💬</span>
+              <span>Toca un pictograma para añadirlo aquí</span>
+            </div>
+            <div class="board-strip" id="board-strip"></div>
+          </div>
+          <div class="board-controls" id="board-controls" hidden>
+            <button class="btn-play" id="play-btn" onclick="App.playSentence()">
+              <span id="play-icon">🔊</span>
+              <span id="play-label">Reproducir frase</span>
+            </button>
+            <button class="btn-clear" onclick="App.clearBoard()" title="Limpiar pizarra">🗑</button>
+            <button class="btn-save" onclick="App.promptSaveBoard()" title="Guardar tablero">🔖</button>
+          </div>
+        </div>
+
+        <!-- Buscador -->
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Buscar pictograma..."
+            oninput="App.filterPics()"
+            autocomplete="off"
+          />
+          <button class="search-clear" onclick="App.clearSearch()" id="search-clear" hidden>✕</button>
+        </div>
+
+        <!-- Filtros de categoría -->
+        <div class="cat-filter" id="cat-filter" role="tablist" aria-label="Categorías"></div>
+      </div>
+
+      <!-- Grid de pictogramas -->
+      <div class="grid-wrap">
+        <div class="pic-grid" id="pic-grid" role="list" aria-label="Pictogramas"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          <span class="empty-emoji">🔍</span>
+          <span class="empty-title">No se encontraron pictogramas</span>
+          <span class="empty-sub">Intenta con otra categoría o búsqueda</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla: Tableros guardados -->
+    <div id="tab-tableros" class="tab-content">
+      <div class="page-header">
+        <h1>Tableros guardados</h1>
+        <p>Frases que has guardado</p>
+      </div>
+      <div id="saved-boards-list" class="saved-list"></div>
+      <div class="empty-state" id="saved-empty">
+        <span class="empty-emoji">📋</span>
+        <span class="empty-title">Sin tableros guardados</span>
+        <span class="empty-sub">Crea una frase y pulsa 🔖 para guardarla</span>
+      </div>
+    </div>
+
+    <!-- Pantalla: Ajustes (Admin con PIN) -->
+    <div id="tab-ajustes" class="tab-content">
+      <!-- PIN Gate -->
+      <div id="pin-gate" class="pin-gate">
+        <div class="pin-lock-icon">🔒</div>
+        <h2>Zona para adultos</h2>
+        <p>Ingresa tu PIN de 4 dígitos</p>
+        <div class="pin-dots" id="pin-dots">
+          <div class="dot" id="dot-0"></div>
+          <div class="dot" id="dot-1"></div>
+          <div class="dot" id="dot-2"></div>
+          <div class="dot" id="dot-3"></div>
+        </div>
+        <p class="pin-error" id="pin-error" hidden>PIN incorrecto. Inténtalo de nuevo.</p>
+        <div class="keypad">
+          <button onclick="App.pinDigit('1')">1</button>
+          <button onclick="App.pinDigit('2')">2</button>
+          <button onclick="App.pinDigit('3')">3</button>
+          <button onclick="App.pinDigit('4')">4</button>
+          <button onclick="App.pinDigit('5')">5</button>
+          <button onclick="App.pinDigit('6')">6</button>
+          <button onclick="App.pinDigit('7')">7</button>
+          <button onclick="App.pinDigit('8')">8</button>
+          <button onclick="App.pinDigit('9')">9</button>
+          <div></div>
+          <button onclick="App.pinDigit('0')">0</button>
+          <button onclick="App.pinDelete()" class="key-del">⌫</button>
+        </div>
+        <p class="pin-hint">PIN por defecto: 1234</p>
+      </div>
+
+      <!-- Panel admin (se muestra tras PIN correcto) -->
+      <div id="admin-panel" class="admin-panel" hidden>
+        <div class="page-header">
+          <div>
+            <h1>⚙️ Configuración</h1>
+            <p>Panel para adultos</p>
+          </div>
+          <button class="btn-lock" onclick="App.lockAdmin()">🔒 Bloquear</button>
+        </div>
+
+        <!-- Voz -->
+        <div class="settings-card">
+          <h3>🔊 Velocidad de voz</h3>
+          <div class="speed-btns" id="speed-btns"></div>
+        </div>
+
+        <!-- Cambiar PIN -->
+        <div class="settings-card">
+          <h3>🔒 Cambiar PIN</h3>
+          <div class="pin-change-form">
+            <input type="password" id="new-pin" placeholder="Nuevo PIN (4 dígitos)" maxlength="4" inputmode="numeric" />
+            <input type="password" id="confirm-pin" placeholder="Confirmar PIN" maxlength="4" inputmode="numeric" />
+            <button class="btn-primary" onclick="App.changePin()">Guardar PIN</button>
+          </div>
+        </div>
+
+        <!-- Pictogramas custom -->
+        <div class="settings-card">
+          <div class="card-header">
+            <h3>⭐ Mis pictogramas</h3>
+            <button class="btn-add" onclick="App.showAddPicModal()">+ Añadir</button>
+          </div>
+          <div id="custom-pics-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab bar (fiel al Figma: bg #000B15) -->
+    <nav class="tab-bar" role="navigation" aria-label="Navegación principal">
+      <button class="tab-btn active" data-tab="pictogramas" onclick="App.switchTab('pictogramas', this)">
+        <span class="tab-icon">🏠</span>
+        <span class="tab-label">Inicio</span>
+      </button>
+      <button class="tab-btn" data-tab="tableros" onclick="App.switchTab('tableros', this)">
+        <span class="tab-icon">📋</span>
+        <span class="tab-label">Tableros</span>
+      </button>
+      <button class="tab-btn" data-tab="ajustes" onclick="App.switchTab('ajustes', this)">
+        <span class="tab-icon">⚙️</span>
+        <span class="tab-label">Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ── MODAL: Añadir pictograma ──────────────────────── -->
+  <div class="modal-overlay" id="add-pic-modal" hidden onclick="App.closeModal('add-pic-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h2>Nuevo pictograma</h2>
+      <div class="img-picker" id="img-picker" onclick="document.getElementById('img-file').click()">
+        <img id="img-preview" src="" alt="" hidden />
+        <span id="img-placeholder">📷 Toca para seleccionar imagen</span>
+      </div>
+      <input type="file" id="img-file" accept="image/*" hidden onchange="App.previewImage(event)" />
+      <input type="text" id="new-label" placeholder="Nombre (ej: Jugar)" maxlength="30" />
+      <input type="text" id="new-tts" placeholder="Texto de voz (opcional)" maxlength="60" />
+      <div class="cat-picker" id="cat-picker"></div>
+      <div class="modal-btns">
+        <button class="btn-secondary" onclick="App.closeModal('add-pic-modal')">Cancelar</button>
+        <button class="btn-primary" onclick="App.addCustomPic()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: Guardar tablero ────────────────────────── -->
+  <div class="modal-overlay" id="save-board-modal" hidden onclick="App.closeModal('save-board-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h2>Guardar tablero</h2>
+      <input type="text" id="board-name-input" placeholder="Nombre del tablero" maxlength="40" />
+      <div class="modal-btns">
+        <button class="btn-secondary" onclick="App.closeModal('save-board-modal')">Cancelar</button>
+        <button class="btn-primary" onclick="App.saveBoard()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
